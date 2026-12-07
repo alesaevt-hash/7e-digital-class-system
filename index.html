@@ -11,48 +11,43 @@
  --blue:#4388ff;--green:#24c58a;--red:#ef5265;
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);
- font-family:Arial,sans-serif;min-height:100vh}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif;min-height:100vh}
 button,input,textarea,select{font:inherit}
 button{cursor:pointer}
 .hidden{display:none!important}
-header{height:65px;padding:0 20px;display:flex;align-items:center;
- justify-content:space-between;border-bottom:1px solid var(--border);
- background:#0d1728;position:sticky;top:0;z-index:5}
+header{height:65px;padding:0 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);background:#0d1728;position:sticky;top:0;z-index:5}
 .logo{font-weight:900;letter-spacing:1px}
 .logo span{color:var(--blue)}
 .container{max-width:1100px;margin:auto;padding:22px}
-.card{background:var(--panel);border:1px solid var(--border);
- border-radius:15px;padding:18px;margin-bottom:15px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:15px;padding:18px;margin-bottom:15px}
 h1,h2,h3{margin-top:0}
 .muted{color:var(--muted);font-size:13px}
-button.primary{background:var(--blue);color:white;border:0;
- border-radius:9px;padding:12px 18px;font-weight:bold}
-button.secondary{background:var(--panel2);color:white;
- border:1px solid var(--border);border-radius:9px;padding:10px 14px}
-input,textarea,select{width:100%;background:#091323;color:white;
- border:1px solid var(--border);border-radius:9px;padding:13px;
- outline:none;margin:6px 0 13px}
-textarea{resize:vertical;min-height:75px}
+button.primary{background:var(--blue);color:white;border:0;border-radius:9px;padding:12px 18px;font-weight:bold}
+button.secondary{background:var(--panel2);color:white;border:1px solid var(--border);border-radius:9px;padding:10px 14px}
+button.danger{background:#51232d;color:#ffb0ba;border:1px solid #803544;border-radius:9px;padding:9px 12px}
+input,textarea,select{width:100%;background:#091323;color:white;border:1px solid var(--border);border-radius:9px;padding:13px;outline:none;margin:6px 0 13px}
+textarea{resize:vertical;min-height:90px}
 label{font-size:13px;color:var(--muted)}
 .login{max-width:400px;margin:9vh auto;padding:25px}
 .login h1{font-size:25px}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
-.tabs button{background:var(--panel);border:1px solid var(--border);
- color:white;padding:11px 14px;border-radius:9px}
+.tabs button{background:var(--panel);border:1px solid var(--border);color:white;padding:11px 14px;border-radius:9px}
 .tabs button.active{background:var(--blue);border-color:var(--blue)}
-.message{padding:12px;border-bottom:1px solid var(--border)}
+.message{padding:13px 0;border-bottom:1px solid var(--border)}
 .message b{color:#82b2ff}
-.message small{color:var(--muted);display:block;margin-top:5px}
-.status{padding:10px;border-radius:8px;background:#102b28;color:#68e3b4;
- margin:10px 0;font-size:13px}
+.status{padding:10px;border-radius:8px;background:#102b28;color:#68e3b4;margin:10px 0;font-size:13px}
 .error{background:#351b25;color:#ff9aa7}
 .row{display:flex;gap:10px;align-items:center}
 .row>*{flex:1}
 #messages{height:390px;overflow:auto}
 #privateMessages{height:300px;overflow:auto}
-.badge{background:#20385c;color:#a9caff;padding:5px 9px;
- border-radius:20px;font-size:12px}
+.role-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin:12px 0}
+.role-option{display:flex;gap:9px;align-items:center;background:#0b1628;border:1px solid var(--border);padding:10px;border-radius:9px;color:var(--text)}
+.role-option input{width:auto;margin:0}
+.user-card{background:#0b1628;border:1px solid var(--border);padding:14px;border-radius:10px;margin:10px 0}
+.user-card .muted{margin:7px 0}
+.small{font-size:12px}
+pre{white-space:pre-wrap;word-break:break-word;background:#091323;padding:13px;border-radius:9px;color:#a9e8ce}
 @media(max-width:600px){
  .container{padding:12px}.login{margin:5vh 12px}
  header{padding:0 12px}.row{flex-direction:column;align-items:stretch}
@@ -62,7 +57,7 @@ label{font-size:13px;color:var(--muted)}
 <body>
 
 <header>
- <div class="logo">7 Е <span> DIGITAL CLASS</span></div>
+ <div class="logo">7 Е <span>DIGITAL CLASS</span></div>
  <div id="headerUser" class="muted">Система класса</div>
 </header>
 
@@ -88,7 +83,7 @@ label{font-size:13px;color:var(--muted)}
     <button class="secondary" onclick="logout()">Выйти</button>
    </div>
    <div id="passwordNotice" class="status hidden">
-    Рекомендуем сменить первоначальный пароль.
+    Для безопасности смените первоначальный пароль.
    </div>
   </div>
 
@@ -108,31 +103,23 @@ label{font-size:13px;color:var(--muted)}
    </div>
    <div class="card">
     <h3>Возможности системы</h3>
-    <p>• Общение с одноклассниками</p>
-    <p>• Личные сообщения</p>
-    <p>• Школьные объявления</p>
-    <p>• Управление пользователями</p>
+    <p>• Управление аккаунтами и ролями</p>
+    <p>• Автоматическая выдача логинов и паролей</p>
+    <p>• Общение и школьные объявления — подключим следующим этапом</p>
    </div>
   </section>
 
   <section id="chat" class="tab hidden">
    <div class="card">
     <h2>Общий чат класса</h2>
-    <div id="messages"><p class="muted">Чат пока не подключён к серверу.</p></div>
-    <textarea id="chatText" placeholder="Напишите сообщение..." disabled></textarea>
-    <button class="primary" disabled>Отправить</button>
-    <p class="muted">Отправка сообщений будет включена после добавления серверных функций.</p>
+    <div id="messages"><p class="muted">Общий чат пока не подключён к серверу.</p></div>
+    <textarea disabled placeholder="Отправка сообщений пока не подключена"></textarea>
    </div>
   </section>
 
   <section id="private" class="tab hidden">
    <div class="card">
     <h2>Личные сообщения</h2>
-    <p class="muted">Выберите собеседника.</p>
-    <select id="privateUser" disabled><option>Пользователи пока не загружены</option></select>
-    <div id="privateMessages"></div>
-    <textarea placeholder="Напишите сообщение..." disabled></textarea>
-    <button class="primary" disabled>Отправить</button>
     <p class="muted">Личные сообщения пока не подключены к серверу.</p>
    </div>
   </section>
@@ -140,25 +127,45 @@ label{font-size:13px;color:var(--muted)}
   <section id="announcements" class="tab hidden">
    <div class="card">
     <h2>Объявления</h2>
-    <div id="announcementList" class="muted">Объявлений пока нет.</div>
+    <p class="muted">Раздел объявлений подключим следующим этапом.</p>
    </div>
   </section>
 
   <section id="admin" class="tab hidden">
    <div class="card">
     <h2>Панель администратора</h2>
-    <h3>Создать пользователя</h3>
+    <p class="muted">Создание аккаунтов и управление ролями.</p>
+   </div>
+
+   <div class="card">
+    <h3>Создать один аккаунт</h3>
     <label>Логин</label>
-    <input id="newLogin" placeholder="Логин">
+    <input id="newLogin" placeholder="Например: ivanov">
     <label>Имя ученика</label>
     <input id="newName" placeholder="Имя и фамилия">
     <label>Пароль</label>
-    <input id="newPassword" placeholder="Новый пароль">
-    <label>Роль</label>
-    <select id="newRole"></select>
+    <input id="newPassword" type="text" placeholder="Придумайте временный пароль">
+    <label>Роли пользователя (можно выбрать несколько)</label>
+    <div id="newRoles" class="role-grid"></div>
     <button class="primary" onclick="createUser()">Создать аккаунт</button>
     <div id="createStatus" class="muted"></div>
    </div>
+
+   <div class="card">
+    <h3>Автоматически создать аккаунты класса</h3>
+    <p class="muted">Впишите имя каждого ученика с новой строки. Система создаст уникальные логины и временные пароли.</p>
+    <label>Список учеников</label>
+    <textarea id="bulkStudents" rows="8" placeholder="Иванов Иван&#10;Петров Пётр&#10;Сидорова Анна"></textarea>
+    <button class="primary" onclick="generateAccounts()">Создать аккаунты автоматически</button>
+    <div id="bulkStatus" class="muted"></div>
+    <div id="credentialsBox" class="hidden">
+     <h3>Созданные аккаунты</h3>
+     <p class="muted">Сохраните эти данные и передайте их ученикам безопасным способом. Пароли повторно могут не отображаться.</p>
+     <pre id="credentials"></pre>
+     <button class="secondary" onclick="copyCredentials()">Скопировать логины и пароли</button>
+    </div>
+   </div>
+
    <div class="card">
     <h3>Пользователи системы</h3>
     <button class="secondary" onclick="loadUsers()">Обновить список</button>
@@ -169,13 +176,9 @@ label{font-size:13px;color:var(--muted)}
 </div>
 
 <script>
-const API = "https://script.google.com/macros/s/AKfycbxghoruFZxW0WWcOZnUfXCcauUBtyG79j2YT2kdFbx1eq3GHNvKNqIX8CVLn6VbVHOD/exec";
+const API="https://script.google.com/macros/s/AKfycbxghoruFZxW0WWcOZnUfXCcauUBtyG79j2YT2kdFbx1eq3GHNvKNqIX8CVLn6VbVHOD/exec";
 
-let token = "";
-let currentUser = null;
-let users = [];
-
-const roles = [
+const roles=[
  "Ученик",
  "Гость",
  "Гл. медиа администратор",
@@ -185,6 +188,11 @@ const roles = [
  "Классный руководитель",
  "Ответственный за дежурных"
 ];
+
+let token="";
+let currentUser=null;
+let users=[];
+let lastCredentials="";
 
 function setStatus(id,text,isError=false){
  const el=document.getElementById(id);
@@ -198,8 +206,48 @@ async function api(action,data={}){
   headers:{"Content-Type":"text/plain;charset=utf-8"},
   body:JSON.stringify({action,data})
  });
- if(!response.ok) throw new Error("Ошибка соединения с сервером.");
+ if(!response.ok)throw new Error("Ошибка соединения с сервером.");
  return await response.json();
+}
+
+function getMyRoles(){
+ if(!currentUser)return [];
+ if(Array.isArray(currentUser.roles))return currentUser.roles;
+ return currentUser.role?[currentUser.role]:[];
+}
+
+function isAdmin(){
+ return getMyRoles().includes("Гл. администратор")||
+        getMyRoles().includes("Главный администратор");
+}
+
+function makeRoleCheckboxes(containerId,selected=[]){
+ const container=document.getElementById(containerId);
+ container.innerHTML="";
+ roles.forEach((role,index)=>{
+  const label=document.createElement("label");
+  label.className="role-option";
+  const checkbox=document.createElement("input");
+  checkbox.type="checkbox";
+  checkbox.value=role;
+  checkbox.checked=selected.includes(role);
+  checkbox.name=containerId;
+  checkbox.addEventListener("change",()=>{
+   const count=container.querySelectorAll("input:checked").length;
+   if(count>10){
+    checkbox.checked=false;
+    alert("Можно назначить не более 10 ролей.");
+   }
+  });
+  const text=document.createElement("span");
+  text.textContent=role;
+  label.append(checkbox,text);
+  container.appendChild(label);
+ });
+}
+
+function selectedRoles(containerId){
+ return [...document.querySelectorAll("#"+containerId+" input:checked")].map(x=>x.value);
 }
 
 async function login(){
@@ -212,8 +260,8 @@ async function login(){
  setStatus("loginStatus","Проверяем данные...");
  try{
   const result=await api("login",{login:user,password:pass});
-  if(!result.success) throw new Error(result.error||"Не удалось войти.");
-  if(!result.token) throw new Error("Сервер не вернул токен авторизации.");
+  if(!result.success)throw new Error(result.error||"Не удалось войти.");
+  if(!result.token)throw new Error("Сервер не вернул токен авторизации.");
   token=result.token;
   currentUser=result.user;
   showApp();
@@ -226,22 +274,12 @@ function showApp(){
  document.getElementById("loginScreen").classList.add("hidden");
  document.getElementById("app").classList.remove("hidden");
  document.getElementById("welcome").textContent="Привет, "+(currentUser.displayName||currentUser.login)+"!";
- document.getElementById("roleText").textContent="Роль: "+currentUser.role;
+ document.getElementById("roleText").textContent="Роли: "+getMyRoles().join(", ");
  document.getElementById("headerUser").textContent=currentUser.displayName||currentUser.login;
-
- const isAdmin=["Гл. администратор","Главный администратор"].includes(currentUser.role);
- document.getElementById("adminTab").classList.toggle("hidden",!isAdmin);
+ document.getElementById("adminTab").classList.toggle("hidden",!isAdmin());
  document.getElementById("passwordNotice").classList.toggle("hidden",!currentUser.mustChangePassword);
-
- const select=document.getElementById("newRole");
- select.innerHTML="";
- roles.forEach(role=>{
-  const option=document.createElement("option");
-  option.value=role;
-  option.textContent=role;
-  select.appendChild(option);
- });
- if(isAdmin) loadUsers();
+ makeRoleCheckboxes("newRoles",["Ученик"]);
+ if(isAdmin())loadUsers();
 }
 
 function showTab(id,button){
@@ -255,6 +293,7 @@ async function logout(){
  try{await api("logout",{token});}catch(e){}
  token="";
  currentUser=null;
+ users=[];
  document.getElementById("app").classList.add("hidden");
  document.getElementById("loginScreen").classList.remove("hidden");
  document.getElementById("password").value="";
@@ -262,50 +301,656 @@ async function logout(){
 }
 
 async function createUser(){
- const login=document.getElementById("newLogin").value.trim();
+ const loginValue=document.getElementById("newLogin").value.trim();
  const name=document.getElementById("newName").value.trim();
  const password=document.getElementById("newPassword").value;
- const role=document.getElementById("newRole").value;
- if(!login||!name||!password){
+ const selected=selectedRoles("newRoles");
+
+ if(!loginValue||!name||!password){
   setStatus("createStatus","Заполните все поля.",true);return;
  }
+ if(!selected.length){
+  setStatus("createStatus","Выберите хотя бы одну роль.",true);return;
+ }
  try{
-  const result=await api("createUser",{token,login,password,displayName:name,role});
-  if(!result.success) throw new Error(result.error||"Ошибка создания.");
-  setStatus("createStatus","Пользователь создан.");
+  const result=await api("createUser",{
+   token,
+   login:loginValue,
+   password,
+   displayName:name,
+   roles:selected
+  });
+  if(!result.success)throw new Error(result.error||"Ошибка создания аккаунта.");
+  setStatus("createStatus","Аккаунт успешно создан.");
   document.getElementById("newLogin").value="";
   document.getElementById("newName").value="";
   document.getElementById("newPassword").value="";
-  loadUsers();
- }catch(e){setStatus("createStatus",e.message,true);}
-}
-
-async function loadUsers(){
- try{
-  const result=await api("listUsers",{token});
-  if(!result.success) throw new Error(result.error||"Ошибка загрузки.");
-  users=result.users||[];
-  const list=document.getElementById("usersList");
-  list.innerHTML="";
-  if(!users.length){list.textContent="Пользователей пока нет.";return;}
-  users.forEach(user=>{
-   const item=document.createElement("div");
-   item.className="message";
-   const name=document.createElement("b");
-   name.textContent=user.displayName||user.login;
-   const details=document.createElement("div");
-   details.className="muted";
-   details.textContent=user.login+" • "+user.role+" • "+(user.active?"Активен":"Отключён");
-   item.append(name,details);
-   list.appendChild(item);
-  });
+  makeRoleCheckboxes("newRoles",["Ученик"]);
+  await loadUsers();
  }catch(e){
-  document.getElementById("usersList").textContent=e.message;
+  setStatus("createStatus",e.message,true);
  }
 }
 
-async function checkSession(){
- // Авторизация сохраняется только в памяти текущей вкладки.
+async function generateAccounts(){
+ const students=document.getElementById("bulkStudents").value
+  .split("\n").map(x=>x.trim()).filter(Boolean);
+
+ if(!students.length){
+  setStatus("bulkStatus","Сначала впишите имена учеников.",true);return;
+ }
+ if(students.length>100){
+  setStatus("bulkStatus","За один раз можно создать не более 100 аккаунтов.",true);return;
+ }
+ if(!confirm("Создать аккаунты для "+students.length+" учеников?"))return;
+
+ setStatus("bulkStatus","Создаём аккаунты...");
+ document.getElementById("credentialsBox").classList.add("hidden");
+
+ try{
+  const result=await api("generateAccounts",{token,students});
+  if(!result.success)throw new Error(result.error||"Не удалось создать аккаунты.");
+
+  const accounts=result.accounts||result.created||result.users||[];
+  if(!accounts.length){
+   setStatus("bulkStatus","Сервер обработал запрос, но не вернул список паролей. Проверьте список пользователей.",true);
+   await loadUsers();
+   return;
+  }
+
+  lastCredentials=accounts.map(a=>
+   "Имя: "+(a.displayName||a.name||"")+
+   "\nЛогин: "+(a.login||"")+
+   "\nПароль: "+(a.password||a.temporaryPassword||"")+
+   "\n--------------------"
+  ).join("\n");
+
+  document.getElementById("credentials").textContent=lastCredentials;
+  document.getElementById("credentialsBox").classList.remove("hidden");
+  setStatus("bulkStatus","Готово. Создано аккаунтов: "+accounts.length);
+  await loadUsers();
+ }catch(e){
+  setStatus("bulkStatus",e.message,true);
+ }
+}
+
+function copyCredentials(){
+ if(!lastCredentials)return;
+ if(navigator.clipboard&&navigator.clipboard.writeText){
+  navigator.clipboard.writeText(lastCredentials)
+   .then(()=>alert("Данные скопированы."))
+   .catch(()=>alert("Не удалось скопировать. Выделите текст вручную."));
+ }else{
+  alert("Выделите данные и скопируйте их вручную.");
+ }
+}
+
+async function loadUsers(){
+ if(!isAdmin())return;
+ const list=document.getElementById("usersList");
+ list.textContent="Загружаем пользователей...";
+ try{
+  const result=await api("listUsers",{token});
+  if(!result.success)throw new Error(result.error||"Ошибка загрузки.");
+  users=result.users||[];
+  list.innerHTML="";
+  if(!users.length){
+   list.textContent="Пользователей пока нет.";
+   return;
+  }
+  users.forEach(user=>{
+   const item=document.createElement("div");
+   item.className="user-card";
+
+   const title=document.createElement("b");
+   title.textContent=(user.displayName||user.login)+" ("+user.login+")";
+
+   const details=document.createElement("div");
+   details.className="muted";
+   const userRoles=Array.isArray(user.roles)?user.roles:(user.role?[user.role]:[]);
+   details.textContent="Роли: "+userRoles.join(", ")+" • "+(user.active?"Активен":"Заблокирован");
+
+   const roleButton=document.createElement("button");
+   roleButton.className="secondary";
+   roleButton.textContent="Изменить роли";
+   roleButton.onclick=()=>editRoles(user);
+
+   const activeButton=document.createElement("button");
+   activeButton.className=user.active?"danger":"secondary";
+   activeButton.style.marginLeft="8px";
+   activeButton.textContent=user.active?"Заблокировать":"Разблокировать";
+   activeButton.onclick=()=>changeActive(user);
+
+   item.append(title,details,roleButton,activeButton);
+   list.appendChild(item);
+  });
+ }catch(e){
+  list.textContent=e.message;
+ }
+}
+
+async function editRoles(user){
+ const oldRoles=Array.isArray(user.roles)?user.roles:(user.role?[user.role]:[]);
+ const answer=prompt(
+  "Введите новые роли через запятую.\nДоступные роли:\n"+roles.join("\n"),
+  oldRoles.join(", ")
+ );
+ if(answer===null)return;
+
+ const newRoles=answer.split(",").map(x=>x.trim()).filter(Boolean);
+ const valid=newRoles.filter(x=>roles.includes(x));
+ if(!valid.length||valid.length!==newRoles.length){
+  alert("Проверьте названия ролей. Выберите роли из списка на странице.");
+  return;
+ }
+ if(valid.length>10){
+  alert("Можно назначить не более 10 ролей.");
+  return;
+ }
+ try{
+  const result=await api("setUserRoles",{
+   token,
+   userId:user.userId,
+   roles:valid
+  });
+  if(!result.success)throw new Error(result.error||"Не удалось изменить роли.");
+  alert("Роли обновлены.");
+  await loadUsers();
+ }catch(e){alert(e.message);}
+}
+
+async function changeActive(user){
+ const next=!user.active;
+ const actionText=next?"разблокировать":"заблокировать";
+ if(!confirm("Вы действительно хотите "+actionText+" аккаунт "+user.login+"?"))return;
+ try{
+  const result=await api("setUserActive",{
+   token,
+   userId:user.userId,
+   active:next
+  });
+  if(!result.success)throw new Error(result.error||"Не удалось изменить статус.");
+  await loadUsers();
+ }catch(e){alert(e.message);}
+}
+</script>
+</body>
+</html>
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>7 Е — DIGITAL CLASS SYSTEM</title>
+<style>
+:root{
+ --bg:#080e1b;--panel:#111b2d;--panel2:#17243a;
+ --border:#293a55;--text:#f4f7ff;--muted:#91a2bd;
+ --blue:#4388ff;--green:#24c58a;--red:#ef5265;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif;min-height:100vh}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+header{height:65px;padding:0 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);background:#0d1728;position:sticky;top:0;z-index:5}
+.logo{font-weight:900;letter-spacing:1px}
+.logo span{color:var(--blue)}
+.container{max-width:1100px;margin:auto;padding:22px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:15px;padding:18px;margin-bottom:15px}
+h1,h2,h3{margin-top:0}
+.muted{color:var(--muted);font-size:13px}
+button.primary{background:var(--blue);color:white;border:0;border-radius:9px;padding:12px 18px;font-weight:bold}
+button.secondary{background:var(--panel2);color:white;border:1px solid var(--border);border-radius:9px;padding:10px 14px}
+button.danger{background:#51232d;color:#ffb0ba;border:1px solid #803544;border-radius:9px;padding:9px 12px}
+input,textarea,select{width:100%;background:#091323;color:white;border:1px solid var(--border);border-radius:9px;padding:13px;outline:none;margin:6px 0 13px}
+textarea{resize:vertical;min-height:90px}
+label{font-size:13px;color:var(--muted)}
+.login{max-width:400px;margin:9vh auto;padding:25px}
+.login h1{font-size:25px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.tabs button{background:var(--panel);border:1px solid var(--border);color:white;padding:11px 14px;border-radius:9px}
+.tabs button.active{background:var(--blue);border-color:var(--blue)}
+.message{padding:13px 0;border-bottom:1px solid var(--border)}
+.message b{color:#82b2ff}
+.status{padding:10px;border-radius:8px;background:#102b28;color:#68e3b4;margin:10px 0;font-size:13px}
+.error{background:#351b25;color:#ff9aa7}
+.row{display:flex;gap:10px;align-items:center}
+.row>*{flex:1}
+#messages{height:390px;overflow:auto}
+#privateMessages{height:300px;overflow:auto}
+.role-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin:12px 0}
+.role-option{display:flex;gap:9px;align-items:center;background:#0b1628;border:1px solid var(--border);padding:10px;border-radius:9px;color:var(--text)}
+.role-option input{width:auto;margin:0}
+.user-card{background:#0b1628;border:1px solid var(--border);padding:14px;border-radius:10px;margin:10px 0}
+.user-card .muted{margin:7px 0}
+.small{font-size:12px}
+pre{white-space:pre-wrap;word-break:break-word;background:#091323;padding:13px;border-radius:9px;color:#a9e8ce}
+@media(max-width:600px){
+ .container{padding:12px}.login{margin:5vh 12px}
+ header{padding:0 12px}.row{flex-direction:column;align-items:stretch}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">7 Е <span>DIGITAL CLASS</span></div>
+ <div id="headerUser" class="muted">Система класса</div>
+</header>
+
+<div id="loginScreen" class="card login">
+ <h1>Добро пожаловать!</h1>
+ <p class="muted">Цифровая система нашего класса</p>
+ <label>Логин</label>
+ <input id="login" autocomplete="username" placeholder="Введите логин">
+ <label>Пароль</label>
+ <input id="password" type="password" autocomplete="current-password" placeholder="Введите пароль">
+ <button class="primary" style="width:100%" onclick="login()">Войти</button>
+ <div id="loginStatus" class="muted" style="margin-top:14px"></div>
+</div>
+
+<div id="app" class="hidden">
+ <main class="container">
+  <div class="card">
+   <div class="row">
+    <div>
+     <h2 id="welcome">Привет!</h2>
+     <div class="muted" id="roleText"></div>
+    </div>
+    <button class="secondary" onclick="logout()">Выйти</button>
+   </div>
+   <div id="passwordNotice" class="status hidden">
+    Для безопасности смените первоначальный пароль.
+   </div>
+  </div>
+
+  <div class="tabs">
+   <button class="active" onclick="showTab('home',this)">Главная</button>
+   <button onclick="showTab('chat',this)">Общий чат</button>
+   <button onclick="showTab('private',this)">Личные сообщения</button>
+   <button onclick="showTab('announcements',this)">Объявления</button>
+   <button id="adminTab" class="hidden" onclick="showTab('admin',this)">Администрирование</button>
+  </div>
+
+  <section id="home" class="tab">
+   <div class="card">
+    <h2>7 Е — Наша гимназия</h2>
+    <p>Добро пожаловать в цифровое пространство нашего класса!</p>
+    <p class="muted">Общение, объявления и организация школьной жизни.</p>
+   </div>
+   <div class="card">
+    <h3>Возможности системы</h3>
+    <p>• Управление аккаунтами и ролями</p>
+    <p>• Автоматическая выдача логинов и паролей</p>
+    <p>• Общение и школьные объявления — подключим следующим этапом</p>
+   </div>
+  </section>
+
+  <section id="chat" class="tab hidden">
+   <div class="card">
+    <h2>Общий чат класса</h2>
+    <div id="messages"><p class="muted">Общий чат пока не подключён к серверу.</p></div>
+    <textarea disabled placeholder="Отправка сообщений пока не подключена"></textarea>
+   </div>
+  </section>
+
+  <section id="private" class="tab hidden">
+   <div class="card">
+    <h2>Личные сообщения</h2>
+    <p class="muted">Личные сообщения пока не подключены к серверу.</p>
+   </div>
+  </section>
+
+  <section id="announcements" class="tab hidden">
+   <div class="card">
+    <h2>Объявления</h2>
+    <p class="muted">Раздел объявлений подключим следующим этапом.</p>
+   </div>
+  </section>
+
+  <section id="admin" class="tab hidden">
+   <div class="card">
+    <h2>Панель администратора</h2>
+    <p class="muted">Создание аккаунтов и управление ролями.</p>
+   </div>
+
+   <div class="card">
+    <h3>Создать один аккаунт</h3>
+    <label>Логин</label>
+    <input id="newLogin" placeholder="Например: ivanov">
+    <label>Имя ученика</label>
+    <input id="newName" placeholder="Имя и фамилия">
+    <label>Пароль</label>
+    <input id="newPassword" type="text" placeholder="Придумайте временный пароль">
+    <label>Роли пользователя (можно выбрать несколько)</label>
+    <div id="newRoles" class="role-grid"></div>
+    <button class="primary" onclick="createUser()">Создать аккаунт</button>
+    <div id="createStatus" class="muted"></div>
+   </div>
+
+   <div class="card">
+    <h3>Автоматически создать аккаунты класса</h3>
+    <p class="muted">Впишите имя каждого ученика с новой строки. Система создаст уникальные логины и временные пароли.</p>
+    <label>Список учеников</label>
+    <textarea id="bulkStudents" rows="8" placeholder="Иванов Иван&#10;Петров Пётр&#10;Сидорова Анна"></textarea>
+    <button class="primary" onclick="generateAccounts()">Создать аккаунты автоматически</button>
+    <div id="bulkStatus" class="muted"></div>
+    <div id="credentialsBox" class="hidden">
+     <h3>Созданные аккаунты</h3>
+     <p class="muted">Сохраните эти данные и передайте их ученикам безопасным способом. Пароли повторно могут не отображаться.</p>
+     <pre id="credentials"></pre>
+     <button class="secondary" onclick="copyCredentials()">Скопировать логины и пароли</button>
+    </div>
+   </div>
+
+   <div class="card">
+    <h3>Пользователи системы</h3>
+    <button class="secondary" onclick="loadUsers()">Обновить список</button>
+    <div id="usersList" class="muted" style="margin-top:15px"></div>
+   </div>
+  </section>
+ </main>
+</div>
+
+<script>
+const API="https://script.google.com/macros/s/AKfycbxghoruFZxW0WWcOZnUfXCcauUBtyG79j2YT2kdFbx1eq3GHNvKNqIX8CVLn6VbVHOD/exec";
+
+const roles=[
+ "Ученик",
+ "Гость",
+ "Гл. медиа администратор",
+ "Гл. администратор",
+ "Староста",
+ "Зам старосты",
+ "Классный руководитель",
+ "Ответственный за дежурных"
+];
+
+let token="";
+let currentUser=null;
+let users=[];
+let lastCredentials="";
+
+function setStatus(id,text,isError=false){
+ const el=document.getElementById(id);
+ el.textContent=text;
+ el.className=isError?"muted error":"muted";
+}
+
+async function api(action,data={}){
+ const response=await fetch(API,{
+  method:"POST",
+  headers:{"Content-Type":"text/plain;charset=utf-8"},
+  body:JSON.stringify({action,data})
+ });
+ if(!response.ok)throw new Error("Ошибка соединения с сервером.");
+ return await response.json();
+}
+
+function getMyRoles(){
+ if(!currentUser)return [];
+ if(Array.isArray(currentUser.roles))return currentUser.roles;
+ return currentUser.role?[currentUser.role]:[];
+}
+
+function isAdmin(){
+ return getMyRoles().includes("Гл. администратор")||
+        getMyRoles().includes("Главный администратор");
+}
+
+function makeRoleCheckboxes(containerId,selected=[]){
+ const container=document.getElementById(containerId);
+ container.innerHTML="";
+ roles.forEach((role,index)=>{
+  const label=document.createElement("label");
+  label.className="role-option";
+  const checkbox=document.createElement("input");
+  checkbox.type="checkbox";
+  checkbox.value=role;
+  checkbox.checked=selected.includes(role);
+  checkbox.name=containerId;
+  checkbox.addEventListener("change",()=>{
+   const count=container.querySelectorAll("input:checked").length;
+   if(count>10){
+    checkbox.checked=false;
+    alert("Можно назначить не более 10 ролей.");
+   }
+  });
+  const text=document.createElement("span");
+  text.textContent=role;
+  label.append(checkbox,text);
+  container.appendChild(label);
+ });
+}
+
+function selectedRoles(containerId){
+ return [...document.querySelectorAll("#"+containerId+" input:checked")].map(x=>x.value);
+}
+
+async function login(){
+ const user=document.getElementById("login").value.trim();
+ const pass=document.getElementById("password").value;
+ if(!user||!pass){
+  setStatus("loginStatus","Введите логин и пароль.",true);
+  return;
+ }
+ setStatus("loginStatus","Проверяем данные...");
+ try{
+  const result=await api("login",{login:user,password:pass});
+  if(!result.success)throw new Error(result.error||"Не удалось войти.");
+  if(!result.token)throw new Error("Сервер не вернул токен авторизации.");
+  token=result.token;
+  currentUser=result.user;
+  showApp();
+ }catch(e){
+  setStatus("loginStatus",e.message,true);
+ }
+}
+
+function showApp(){
+ document.getElementById("loginScreen").classList.add("hidden");
+ document.getElementById("app").classList.remove("hidden");
+ document.getElementById("welcome").textContent="Привет, "+(currentUser.displayName||currentUser.login)+"!";
+ document.getElementById("roleText").textContent="Роли: "+getMyRoles().join(", ");
+ document.getElementById("headerUser").textContent=currentUser.displayName||currentUser.login;
+ document.getElementById("adminTab").classList.toggle("hidden",!isAdmin());
+ document.getElementById("passwordNotice").classList.toggle("hidden",!currentUser.mustChangePassword);
+ makeRoleCheckboxes("newRoles",["Ученик"]);
+ if(isAdmin())loadUsers();
+}
+
+function showTab(id,button){
+ document.querySelectorAll(".tab").forEach(x=>x.classList.add("hidden"));
+ document.getElementById(id).classList.remove("hidden");
+ document.querySelectorAll(".tabs button").forEach(x=>x.classList.remove("active"));
+ button.classList.add("active");
+}
+
+async function logout(){
+ try{await api("logout",{token});}catch(e){}
+ token="";
+ currentUser=null;
+ users=[];
+ document.getElementById("app").classList.add("hidden");
+ document.getElementById("loginScreen").classList.remove("hidden");
+ document.getElementById("password").value="";
+ setStatus("loginStatus","Вы вышли из системы.");
+}
+
+async function createUser(){
+ const loginValue=document.getElementById("newLogin").value.trim();
+ const name=document.getElementById("newName").value.trim();
+ const password=document.getElementById("newPassword").value;
+ const selected=selectedRoles("newRoles");
+
+ if(!loginValue||!name||!password){
+  setStatus("createStatus","Заполните все поля.",true);return;
+ }
+ if(!selected.length){
+  setStatus("createStatus","Выберите хотя бы одну роль.",true);return;
+ }
+ try{
+  const result=await api("createUser",{
+   token,
+   login:loginValue,
+   password,
+   displayName:name,
+   roles:selected
+  });
+  if(!result.success)throw new Error(result.error||"Ошибка создания аккаунта.");
+  setStatus("createStatus","Аккаунт успешно создан.");
+  document.getElementById("newLogin").value="";
+  document.getElementById("newName").value="";
+  document.getElementById("newPassword").value="";
+  makeRoleCheckboxes("newRoles",["Ученик"]);
+  await loadUsers();
+ }catch(e){
+  setStatus("createStatus",e.message,true);
+ }
+}
+
+async function generateAccounts(){
+ const students=document.getElementById("bulkStudents").value
+  .split("\n").map(x=>x.trim()).filter(Boolean);
+
+ if(!students.length){
+  setStatus("bulkStatus","Сначала впишите имена учеников.",true);return;
+ }
+ if(students.length>100){
+  setStatus("bulkStatus","За один раз можно создать не более 100 аккаунтов.",true);return;
+ }
+ if(!confirm("Создать аккаунты для "+students.length+" учеников?"))return;
+
+ setStatus("bulkStatus","Создаём аккаунты...");
+ document.getElementById("credentialsBox").classList.add("hidden");
+
+ try{
+  const result=await api("generateAccounts",{token,students});
+  if(!result.success)throw new Error(result.error||"Не удалось создать аккаунты.");
+
+  const accounts=result.accounts||result.created||result.users||[];
+  if(!accounts.length){
+   setStatus("bulkStatus","Сервер обработал запрос, но не вернул список паролей. Проверьте список пользователей.",true);
+   await loadUsers();
+   return;
+  }
+
+  lastCredentials=accounts.map(a=>
+   "Имя: "+(a.displayName||a.name||"")+
+   "\nЛогин: "+(a.login||"")+
+   "\nПароль: "+(a.password||a.temporaryPassword||"")+
+   "\n--------------------"
+  ).join("\n");
+
+  document.getElementById("credentials").textContent=lastCredentials;
+  document.getElementById("credentialsBox").classList.remove("hidden");
+  setStatus("bulkStatus","Готово. Создано аккаунтов: "+accounts.length);
+  await loadUsers();
+ }catch(e){
+  setStatus("bulkStatus",e.message,true);
+ }
+}
+
+function copyCredentials(){
+ if(!lastCredentials)return;
+ if(navigator.clipboard&&navigator.clipboard.writeText){
+  navigator.clipboard.writeText(lastCredentials)
+   .then(()=>alert("Данные скопированы."))
+   .catch(()=>alert("Не удалось скопировать. Выделите текст вручную."));
+ }else{
+  alert("Выделите данные и скопируйте их вручную.");
+ }
+}
+
+async function loadUsers(){
+ if(!isAdmin())return;
+ const list=document.getElementById("usersList");
+ list.textContent="Загружаем пользователей...";
+ try{
+  const result=await api("listUsers",{token});
+  if(!result.success)throw new Error(result.error||"Ошибка загрузки.");
+  users=result.users||[];
+  list.innerHTML="";
+  if(!users.length){
+   list.textContent="Пользователей пока нет.";
+   return;
+  }
+  users.forEach(user=>{
+   const item=document.createElement("div");
+   item.className="user-card";
+
+   const title=document.createElement("b");
+   title.textContent=(user.displayName||user.login)+" ("+user.login+")";
+
+   const details=document.createElement("div");
+   details.className="muted";
+   const userRoles=Array.isArray(user.roles)?user.roles:(user.role?[user.role]:[]);
+   details.textContent="Роли: "+userRoles.join(", ")+" • "+(user.active?"Активен":"Заблокирован");
+
+   const roleButton=document.createElement("button");
+   roleButton.className="secondary";
+   roleButton.textContent="Изменить роли";
+   roleButton.onclick=()=>editRoles(user);
+
+   const activeButton=document.createElement("button");
+   activeButton.className=user.active?"danger":"secondary";
+   activeButton.style.marginLeft="8px";
+   activeButton.textContent=user.active?"Заблокировать":"Разблокировать";
+   activeButton.onclick=()=>changeActive(user);
+
+   item.append(title,details,roleButton,activeButton);
+   list.appendChild(item);
+  });
+ }catch(e){
+  list.textContent=e.message;
+ }
+}
+
+async function editRoles(user){
+ const oldRoles=Array.isArray(user.roles)?user.roles:(user.role?[user.role]:[]);
+ const answer=prompt(
+  "Введите новые роли через запятую.\nДоступные роли:\n"+roles.join("\n"),
+  oldRoles.join(", ")
+ );
+ if(answer===null)return;
+
+ const newRoles=answer.split(",").map(x=>x.trim()).filter(Boolean);
+ const valid=newRoles.filter(x=>roles.includes(x));
+ if(!valid.length||valid.length!==newRoles.length){
+  alert("Проверьте названия ролей. Выберите роли из списка на странице.");
+  return;
+ }
+ if(valid.length>10){
+  alert("Можно назначить не более 10 ролей.");
+  return;
+ }
+ try{
+  const result=await api("setUserRoles",{
+   token,
+   userId:user.userId,
+   roles:valid
+  });
+  if(!result.success)throw new Error(result.error||"Не удалось изменить роли.");
+  alert("Роли обновлены.");
+  await loadUsers();
+ }catch(e){alert(e.message);}
+}
+
+async function changeActive(user){
+ const next=!user.active;
+ const actionText=next?"разблокировать":"заблокировать";
+ if(!confirm("Вы действительно хотите "+actionText+" аккаунт "+user.login+"?"))return;
+ try{
+  const result=await api("setUserActive",{
+   token,
+   userId:user.userId,
+   active:next
+  });
+  if(!result.success)throw new Error(result.error||"Не удалось изменить статус.");
+  await loadUsers();
+ }catch(e){alert(e.message);}
 }
 </script>
 </body>
