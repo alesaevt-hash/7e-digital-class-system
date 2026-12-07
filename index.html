@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>7 Е — DIGITAL CLASS SYSTEM</title>
+<style>
+:root{
+ --bg:#080e1b;--panel:#111b2d;--panel2:#17243a;
+ --border:#293a55;--text:#f4f7ff;--muted:#91a2bd;
+ --blue:#4388ff;--green:#24c58a;--red:#ef5265;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+ font-family:Arial,sans-serif;min-height:100vh}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+header{height:65px;padding:0 20px;display:flex;align-items:center;
+ justify-content:space-between;border-bottom:1px solid var(--border);
+ background:#0d1728;position:sticky;top:0;z-index:5}
+.logo{font-weight:900;letter-spacing:1px}
+.logo span{color:var(--blue)}
+.container{max-width:1100px;margin:auto;padding:22px}
+.card{background:var(--panel);border:1px solid var(--border);
+ border-radius:15px;padding:18px;margin-bottom:15px}
+h1,h2,h3{margin-top:0}
+.muted{color:var(--muted);font-size:13px}
+button.primary{background:var(--blue);color:white;border:0;
+ border-radius:9px;padding:12px 18px;font-weight:bold}
+button.secondary{background:var(--panel2);color:white;
+ border:1px solid var(--border);border-radius:9px;padding:10px 14px}
+input,textarea,select{width:100%;background:#091323;color:white;
+ border:1px solid var(--border);border-radius:9px;padding:13px;
+ outline:none;margin:6px 0 13px}
+textarea{resize:vertical;min-height:75px}
+label{font-size:13px;color:var(--muted)}
+.login{max-width:400px;margin:9vh auto;padding:25px}
+.login h1{font-size:25px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.tabs button{background:var(--panel);border:1px solid var(--border);
+ color:white;padding:11px 14px;border-radius:9px}
+.tabs button.active{background:var(--blue);border-color:var(--blue)}
+.message{padding:12px;border-bottom:1px solid var(--border)}
+.message b{color:#82b2ff}
+.message small{color:var(--muted);display:block;margin-top:5px}
+.status{padding:10px;border-radius:8px;background:#102b28;color:#68e3b4;
+ margin:10px 0;font-size:13px}
+.error{background:#351b25;color:#ff9aa7}
+.row{display:flex;gap:10px;align-items:center}
+.row>*{flex:1}
+#messages{height:390px;overflow:auto}
+#privateMessages{height:300px;overflow:auto}
+.badge{background:#20385c;color:#a9caff;padding:5px 9px;
+ border-radius:20px;font-size:12px}
+@media(max-width:600px){
+ .container{padding:12px}.login{margin:5vh 12px}
+ header{padding:0 12px}.row{flex-direction:column;align-items:stretch}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">7 Е <span> DIGITAL CLASS</span></div>
+ <div id="headerUser" class="muted">Система класса</div>
+</header>
+
+<div id="loginScreen" class="card login">
+ <h1>Добро пожаловать!</h1>
+ <p class="muted">Цифровая система нашего класса</p>
+ <label>Логин</label>
+ <input id="login" autocomplete="username" placeholder="Введите логин">
+ <label>Пароль</label>
+ <input id="password" type="password" autocomplete="current-password" placeholder="Введите пароль">
+ <button class="primary" style="width:100%" onclick="login()">Войти</button>
+ <div id="loginStatus" class="muted" style="margin-top:14px"></div>
+</div>
+
+<div id="app" class="hidden">
+ <main class="container">
+  <div class="card">
+   <div class="row">
+    <div>
+     <h2 id="welcome">Привет!</h2>
+     <div class="muted" id="roleText"></div>
+    </div>
+    <button class="secondary" onclick="logout()">Выйти</button>
+   </div>
+   <div id="passwordNotice" class="status hidden">
+    Рекомендуем сменить первоначальный пароль.
+   </div>
+  </div>
+
+  <div class="tabs">
+   <button class="active" onclick="showTab('home',this)">Главная</button>
+   <button onclick="showTab('chat',this)">Общий чат</button>
+   <button onclick="showTab('private',this)">Личные сообщения</button>
+   <button onclick="showTab('announcements',this)">Объявления</button>
+   <button id="adminTab" class="hidden" onclick="showTab('admin',this)">Администрирование</button>
+  </div>
+
+  <section id="home" class="tab">
+   <div class="card">
+    <h2>7 Е — Наша гимназия</h2>
+    <p>Добро пожаловать в цифровое пространство нашего класса!</p>
+    <p class="muted">Общение, объявления и организация школьной жизни.</p>
+   </div>
+   <div class="card">
+    <h3>Возможности системы</h3>
+    <p>• Общение с одноклассниками</p>
+    <p>• Личные сообщения</p>
+    <p>• Школьные объявления</p>
+    <p>• Управление пользователями</p>
+   </div>
+  </section>
+
+  <section id="chat" class="tab hidden">
+   <div class="card">
+    <h2>Общий чат класса</h2>
+    <div id="messages"><p class="muted">Чат пока не подключён к серверу.</p></div>
+    <textarea id="chatText" placeholder="Напишите сообщение..." disabled></textarea>
+    <button class="primary" disabled>Отправить</button>
+    <p class="muted">Отправка сообщений будет включена после добавления серверных функций.</p>
+   </div>
+  </section>
+
+  <section id="private" class="tab hidden">
+   <div class="card">
+    <h2>Личные сообщения</h2>
+    <p class="muted">Выберите собеседника.</p>
+    <select id="privateUser" disabled><option>Пользователи пока не загружены</option></select>
+    <div id="privateMessages"></div>
+    <textarea placeholder="Напишите сообщение..." disabled></textarea>
+    <button class="primary" disabled>Отправить</button>
+    <p class="muted">Личные сообщения пока не подключены к серверу.</p>
+   </div>
+  </section>
+
+  <section id="announcements" class="tab hidden">
+   <div class="card">
+    <h2>Объявления</h2>
+    <div id="announcementList" class="muted">Объявлений пока нет.</div>
+   </div>
+  </section>
+
+  <section id="admin" class="tab hidden">
+   <div class="card">
+    <h2>Панель администратора</h2>
+    <h3>Создать пользователя</h3>
+    <label>Логин</label>
+    <input id="newLogin" placeholder="Логин">
+    <label>Имя ученика</label>
+    <input id="newName" placeholder="Имя и фамилия">
+    <label>Пароль</label>
+    <input id="newPassword" placeholder="Новый пароль">
+    <label>Роль</label>
+    <select id="newRole"></select>
+    <button class="primary" onclick="createUser()">Создать аккаунт</button>
+    <div id="createStatus" class="muted"></div>
+   </div>
+   <div class="card">
+    <h3>Пользователи системы</h3>
+    <button class="secondary" onclick="loadUsers()">Обновить список</button>
+    <div id="usersList" class="muted" style="margin-top:15px"></div>
+   </div>
+  </section>
+ </main>
+</div>
+
+<script>
+const API = "https://script.google.com/macros/s/AKfycbxghoruFZxW0WWcOZnUfXCcauUBtyG79j2YT2kdFbx1eq3GHNvKNqIX8CVLn6VbVHOD/exec";
+
+let token = "";
+let currentUser = null;
+let users = [];
+
+const roles = [
+ "Ученик",
+ "Гость",
+ "Гл. медиа администратор",
+ "Гл. администратор",
+ "Староста",
+ "Зам старосты",
+ "Классный руководитель",
+ "Ответственный за дежурных"
+];
+
+function setStatus(id,text,isError=false){
+ const el=document.getElementById(id);
+ el.textContent=text;
+ el.className=isError?"muted error":"muted";
+}
+
+async function api(action,data={}){
+ const response=await fetch(API,{
+  method:"POST",
+  headers:{"Content-Type":"text/plain;charset=utf-8"},
+  body:JSON.stringify({action,data})
+ });
+ if(!response.ok) throw new Error("Ошибка соединения с сервером.");
+ return await response.json();
+}
+
+async function login(){
+ const user=document.getElementById("login").value.trim();
+ const pass=document.getElementById("password").value;
+ if(!user||!pass){
+  setStatus("loginStatus","Введите логин и пароль.",true);
+  return;
+ }
+ setStatus("loginStatus","Проверяем данные...");
+ try{
+  const result=await api("login",{login:user,password:pass});
+  if(!result.success) throw new Error(result.error||"Не удалось войти.");
+  if(!result.token) throw new Error("Сервер не вернул токен авторизации.");
+  token=result.token;
+  currentUser=result.user;
+  showApp();
+ }catch(e){
+  setStatus("loginStatus",e.message,true);
+ }
+}
+
+function showApp(){
+ document.getElementById("loginScreen").classList.add("hidden");
+ document.getElementById("app").classList.remove("hidden");
+ document.getElementById("welcome").textContent="Привет, "+(currentUser.displayName||currentUser.login)+"!";
+ document.getElementById("roleText").textContent="Роль: "+currentUser.role;
+ document.getElementById("headerUser").textContent=currentUser.displayName||currentUser.login;
+
+ const isAdmin=["Гл. администратор","Главный администратор"].includes(currentUser.role);
+ document.getElementById("adminTab").classList.toggle("hidden",!isAdmin);
+ document.getElementById("passwordNotice").classList.toggle("hidden",!currentUser.mustChangePassword);
+
+ const select=document.getElementById("newRole");
+ select.innerHTML="";
+ roles.forEach(role=>{
+  const option=document.createElement("option");
+  option.value=role;
+  option.textContent=role;
+  select.appendChild(option);
+ });
+ if(isAdmin) loadUsers();
+}
+
+function showTab(id,button){
+ document.querySelectorAll(".tab").forEach(x=>x.classList.add("hidden"));
+ document.getElementById(id).classList.remove("hidden");
+ document.querySelectorAll(".tabs button").forEach(x=>x.classList.remove("active"));
+ button.classList.add("active");
+}
+
+async function logout(){
+ try{await api("logout",{token});}catch(e){}
+ token="";
+ currentUser=null;
+ document.getElementById("app").classList.add("hidden");
+ document.getElementById("loginScreen").classList.remove("hidden");
+ document.getElementById("password").value="";
+ setStatus("loginStatus","Вы вышли из системы.");
+}
+
+async function createUser(){
+ const login=document.getElementById("newLogin").value.trim();
+ const name=document.getElementById("newName").value.trim();
+ const password=document.getElementById("newPassword").value;
+ const role=document.getElementById("newRole").value;
+ if(!login||!name||!password){
+  setStatus("createStatus","Заполните все поля.",true);return;
+ }
+ try{
+  const result=await api("createUser",{token,login,password,displayName:name,role});
+  if(!result.success) throw new Error(result.error||"Ошибка создания.");
+  setStatus("createStatus","Пользователь создан.");
+  document.getElementById("newLogin").value="";
+  document.getElementById("newName").value="";
+  document.getElementById("newPassword").value="";
+  loadUsers();
+ }catch(e){setStatus("createStatus",e.message,true);}
+}
+
+async function loadUsers(){
+ try{
+  const result=await api("listUsers",{token});
+  if(!result.success) throw new Error(result.error||"Ошибка загрузки.");
+  users=result.users||[];
+  const list=document.getElementById("usersList");
+  list.innerHTML="";
+  if(!users.length){list.textContent="Пользователей пока нет.";return;}
+  users.forEach(user=>{
+   const item=document.createElement("div");
+   item.className="message";
+   const name=document.createElement("b");
+   name.textContent=user.displayName||user.login;
+   const details=document.createElement("div");
+   details.className="muted";
+   details.textContent=user.login+" • "+user.role+" • "+(user.active?"Активен":"Отключён");
+   item.append(name,details);
+   list.appendChild(item);
+  });
+ }catch(e){
+  document.getElementById("usersList").textContent=e.message;
+ }
+}
+
+async function checkSession(){
+ // Авторизация сохраняется только в памяти текущей вкладки.
+}
+</script>
+</body>
+</html>
