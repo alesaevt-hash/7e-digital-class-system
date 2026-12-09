@@ -14,6 +14,7 @@
 body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif;min-height:100vh}
 button,input,textarea,select{font:inherit}
 button{cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
 .hidden{display:none!important}
 header{min-height:65px;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--border);background:#0d1728;position:sticky;top:0;z-index:5}
 .logo{font-weight:900;letter-spacing:1px}
@@ -43,9 +44,28 @@ label{font-size:13px;color:var(--muted)}
 .user-card{background:#0b1628;border:1px solid var(--border);padding:14px;border-radius:10px;margin:10px 0}
 .user-card .muted{margin:8px 0}
 pre{white-space:pre-wrap;word-break:break-word;background:#091323;padding:13px;border-radius:9px;color:#a9e8ce}
+.chat-box{height:390px;overflow-y:auto;background:#091323;border:1px solid var(--border);border-radius:12px;padding:12px;margin:12px 0}
+.message{background:#17243a;border:1px solid #293a55;border-radius:11px;padding:11px 12px;margin:9px 0;max-width:90%;overflow-wrap:anywhere}
+.message.mine{margin-left:auto;background:#18345a;border-color:#315b91}
+.message-head{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:7px}
+.message-name{font-size:13px;font-weight:bold;color:#a9caff}
+.message-time{font-size:11px;color:var(--muted)}
+.message-text{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.45}
+.message-actions{margin-top:8px;text-align:right}
+.message-actions button{font-size:11px;padding:5px 8px}
+.chat-compose{display:flex;gap:8px;align-items:flex-end}
+.chat-compose textarea{min-height:48px;max-height:120px;margin:0;flex:1}
+.chat-compose button{min-height:48px}
+.chat-status{min-height:18px;margin-top:8px}
+.contact-select{margin-top:8px}
+.admin-chat-tools{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
 @media(max-width:600px){
  .container{padding:12px}.login{margin:5vh 12px}
  header{padding:12px}.row{flex-direction:column;align-items:stretch}
+ .chat-box{height:55vh;min-height:300px}
+ .message{max-width:96%}
+ .chat-compose{align-items:stretch}
+ .chat-compose button{padding:10px}
 }
 </style>
 </head>
@@ -56,7 +76,6 @@ pre{white-space:pre-wrap;word-break:break-word;background:#091323;padding:13px;b
  <div id="headerUser" class="muted">Система класса</div>
 </header>
 
-<!-- ЕДИНСТВЕННОЕ ОКНО ВХОДА -->
 <div id="loginScreen" class="card login">
  <h1>Добро пожаловать!</h1>
  <p class="muted">Цифровая система нашего класса</p>
@@ -106,22 +125,53 @@ pre{white-space:pre-wrap;word-break:break-word;background:#091323;padding:13px;b
     <h3>Цифровая система класса</h3>
     <p>• Личные аккаунты учеников</p>
     <p>• Несколько ролей у одного пользователя</p>
+    <p>• Общий чат класса</p>
+    <p>• Личные сообщения</p>
     <p>• Управление аккаунтами</p>
-    <p>• Автоматическое создание логинов и паролей</p>
    </div>
   </section>
 
   <section id="chat" class="tab hidden">
    <div class="card">
     <h2>Общий чат класса</h2>
-    <p class="muted">Общий чат пока не подключён к серверу.</p>
+    <p class="muted">Сообщения обновляются автоматически.</p>
+    <div id="commonChatBox" class="chat-box">
+     <div class="muted">Загружаем сообщения...</div>
+    </div>
+    <div class="chat-compose">
+     <textarea id="commonMessage" maxlength="2000" placeholder="Напишите сообщение..."></textarea>
+     <button id="sendCommonButton" class="primary" onclick="sendCommonMessage()">Отправить</button>
+    </div>
+    <div id="commonChatStatus" class="muted chat-status"></div>
    </div>
   </section>
 
   <section id="private" class="tab hidden">
    <div class="card">
     <h2>Личные сообщения</h2>
-    <p class="muted">Личные сообщения пока не подключены к серверу.</p>
+    <p class="muted">Выберите участника класса, чтобы открыть переписку.</p>
+    <label for="privateContact">Собеседник</label>
+    <select id="privateContact" class="contact-select" onchange="selectPrivateContact()">
+     <option value="">Загрузка списка пользователей...</option>
+    </select>
+    <div id="privateChatBox" class="chat-box">
+     <div class="muted">Выберите собеседника.</div>
+    </div>
+    <div class="chat-compose">
+     <textarea id="privateMessage" maxlength="2000" placeholder="Введите личное сообщение..." disabled></textarea>
+     <button id="sendPrivateButton" class="primary" onclick="sendPrivateMessage()" disabled>Отправить</button>
+    </div>
+    <div id="privateChatStatus" class="muted chat-status"></div>
+   </div>
+
+   <div id="adminPrivateCard" class="card hidden">
+    <h3>Контроль личных сообщений</h3>
+    <p class="muted">Просмотр личных сообщений пользователей доступен главному администратору.</p>
+    <button class="secondary" onclick="loadAllPrivateMessages()">Показать все личные сообщения</button>
+    <div id="allPrivateBox" class="chat-box">
+     <div class="muted">Нажмите кнопку для загрузки переписки.</div>
+    </div>
+    <div id="allPrivateStatus" class="muted"></div>
    </div>
   </section>
 
@@ -133,7 +183,6 @@ pre{white-space:pre-wrap;word-break:break-word;background:#091323;padding:13px;b
   </section>
 
   <section id="admin" class="tab hidden">
-
    <div class="card">
     <h2>Панель администратора</h2>
     <p class="muted">Управление пользователями и ролями класса.</p>
@@ -173,7 +222,6 @@ pre{white-space:pre-wrap;word-break:break-word;background:#091323;padding:13px;b
     <button class="secondary" onclick="loadUsers()">Обновить список</button>
     <div id="usersList" class="muted" style="margin-top:15px"></div>
    </div>
-
   </section>
  </main>
 </div>
@@ -195,9 +243,17 @@ const roles=[
 let token="";
 let currentUser=null;
 let lastCredentials="";
+let commonMessages=[];
+let privateMessages=[];
+let privateContacts=[];
+let selectedContactId="";
+let refreshTimer=null;
+let loadingCommon=false;
+let loadingPrivate=false;
 
 function status(id,message,isError=false){
  const el=document.getElementById(id);
+ if(!el)return;
  el.textContent=message;
  el.className=isError?"muted error":"muted";
 }
@@ -209,7 +265,8 @@ async function api(action,data={}){
   body:JSON.stringify({action,data})
  });
  if(!response.ok)throw new Error("Ошибка соединения с сервером.");
- return await response.json();
+ const result=await response.json();
+ return result;
 }
 
 function myRoles(){
@@ -222,6 +279,24 @@ function isAdmin(){
  const r=myRoles();
  return r.includes("Гл. администратор")||
         r.includes("Главный администратор");
+}
+
+function canUseCommonChat(){
+ const r=myRoles();
+ return isAdmin()||
+  r.includes("Ученик")||
+  r.includes("Староста")||
+  r.includes("Зам старосты");
+}
+
+function canUsePrivateChat(){
+ const r=myRoles();
+ return isAdmin()||r.includes("Ученик");
+}
+
+function canDeleteOthersMessages(){
+ const r=myRoles();
+ return isAdmin()||r.includes("Староста");
 }
 
 function makeRoleCheckboxes(containerId,selected=[]){
@@ -290,14 +365,33 @@ function showApp(){
   currentUser.displayName||currentUser.login;
 
  document.getElementById("adminTab").classList.toggle("hidden",!isAdmin());
-
  document.getElementById("passwordNotice").classList.toggle(
   "hidden",!currentUser.mustChangePassword
  );
 
+ document.getElementById("adminPrivateCard").classList.toggle("hidden",!isAdmin());
+
  makeRoleCheckboxes("newRoles",["Ученик"]);
 
  if(isAdmin())loadUsers();
+
+ if(!canUseCommonChat()){
+  document.getElementById("commonChatBox").textContent="У вашей учётной записи нет доступа к общему чату.";
+  document.getElementById("commonMessage").disabled=true;
+  document.getElementById("sendCommonButton").disabled=true;
+ }
+
+ if(!canUsePrivateChat()){
+  document.getElementById("privateChatBox").textContent="У вашей учётной записи нет доступа к личным сообщениям.";
+  document.getElementById("privateContact").disabled=true;
+  document.getElementById("privateMessage").disabled=true;
+  document.getElementById("sendPrivateButton").disabled=true;
+ }
+
+ if(canUseCommonChat())loadCommonMessages();
+ if(canUsePrivateChat())loadPrivateContacts();
+
+ startRefresh();
 }
 
 function showTab(id,button){
@@ -305,14 +399,42 @@ function showTab(id,button){
  document.getElementById(id).classList.remove("hidden");
  document.querySelectorAll(".tabs button").forEach(x=>x.classList.remove("active"));
  button.classList.add("active");
+
+ if(id==="chat"&&canUseCommonChat())loadCommonMessages();
+ if(id==="private"&&canUsePrivateChat()){
+  loadPrivateContacts();
+  if(selectedContactId)loadPrivateMessages();
+ }
+}
+
+function startRefresh(){
+ stopRefresh();
+ refreshTimer=setInterval(()=>{
+  const chatOpen=!document.getElementById("chat").classList.contains("hidden");
+  const privateOpen=!document.getElementById("private").classList.contains("hidden");
+
+  if(chatOpen&&canUseCommonChat())loadCommonMessages(true);
+  if(privateOpen&&canUsePrivateChat()&&selectedContactId)loadPrivateMessages(true);
+ },5000);
+}
+
+function stopRefresh(){
+ if(refreshTimer){
+  clearInterval(refreshTimer);
+  refreshTimer=null;
+ }
 }
 
 async function logout(){
+ stopRefresh();
  try{
   if(token)await api("logout",{token});
  }catch(e){}
  token="";
  currentUser=null;
+ selectedContactId="";
+ commonMessages=[];
+ privateMessages=[];
  document.getElementById("app").classList.add("hidden");
  document.getElementById("loginScreen").classList.remove("hidden");
  document.getElementById("password").value="";
@@ -336,6 +458,317 @@ async function changePassword(){
   status("passwordStatus",e.message,true);
  }
 }
+
+/* ОБЩИЙ ЧАТ */
+
+function getMessageId(message){
+ return message.messageId||message.id||"";
+}
+
+function getMessageSenderId(message){
+ return message.senderId||message.userId||"";
+}
+
+function getMessageSenderName(message){
+ return message.senderName||message.displayName||message.login||"Участник";
+}
+
+function getMessageText(message){
+ return message.text||message.message||"";
+}
+
+function getMessageDate(message){
+ return message.createdAt||message.timestamp||message.date||"";
+}
+
+function formatDate(value){
+ if(!value)return "";
+ const date=new Date(value);
+ if(isNaN(date.getTime()))return String(value);
+ return date.toLocaleString("ru-RU",{
+  day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"
+ });
+}
+
+function renderMessages(containerId,messages,privateMode=false){
+ const box=document.getElementById(containerId);
+ box.innerHTML="";
+
+ if(!Array.isArray(messages)||!messages.length){
+  const empty=document.createElement("div");
+  empty.className="muted";
+  empty.textContent="Сообщений пока нет. Начните общение!";
+  box.appendChild(empty);
+  return;
+ }
+
+ messages.forEach(message=>{
+  if(message.deleted)return;
+
+  const senderId=String(getMessageSenderId(message));
+  const myId=String(currentUser.userId||currentUser.id||"");
+  const mine=senderId===myId;
+
+  const item=document.createElement("div");
+  item.className="message"+(mine?" mine":"");
+
+  const head=document.createElement("div");
+  head.className="message-head";
+
+  const name=document.createElement("span");
+  name.className="message-name";
+  name.textContent=mine?"Вы":getMessageSenderName(message);
+
+  const time=document.createElement("span");
+  time.className="message-time";
+  time.textContent=formatDate(getMessageDate(message));
+
+  head.append(name,time);
+
+  const text=document.createElement("div");
+  text.className="message-text";
+  text.textContent=getMessageText(message);
+
+  item.append(head,text);
+
+  if(!privateMode&&!mine&&canDeleteOthersMessages()){
+   const actions=document.createElement("div");
+   actions.className="message-actions";
+   const del=document.createElement("button");
+   del.className="danger";
+   del.textContent="Удалить сообщение";
+   del.onclick=()=>deleteCommonMessage(getMessageId(message));
+   actions.appendChild(del);
+   item.appendChild(actions);
+  }
+
+  box.appendChild(item);
+ });
+
+ box.scrollTop=box.scrollHeight;
+}
+
+async function loadCommonMessages(silent=false){
+ if(!token||!canUseCommonChat()||loadingCommon)return;
+ loadingCommon=true;
+ if(!silent)status("commonChatStatus","Загружаем сообщения...");
+ try{
+  const result=await api("listMessages",{token});
+  if(!result.success)throw new Error(result.error||"Не удалось загрузить чат.");
+  commonMessages=result.messages||[];
+  renderMessages("commonChatBox",commonMessages,false);
+  status("commonChatStatus","Обновлено: "+new Date().toLocaleTimeString("ru-RU"));
+ }catch(e){
+  if(!silent)status("commonChatStatus",e.message,true);
+ }finally{
+  loadingCommon=false;
+ }
+}
+
+async function sendCommonMessage(){
+ const field=document.getElementById("commonMessage");
+ const text=field.value.trim();
+ if(!text)return;
+ if(!canUseCommonChat())return;
+
+ const button=document.getElementById("sendCommonButton");
+ button.disabled=true;
+ try{
+  const result=await api("sendMessage",{token,text});
+  if(!result.success)throw new Error(result.error||"Не удалось отправить сообщение.");
+  field.value="";
+  await loadCommonMessages();
+  status("commonChatStatus","Сообщение отправлено.");
+ }catch(e){
+  status("commonChatStatus",e.message,true);
+ }finally{
+  button.disabled=false;
+ }
+}
+
+async function deleteCommonMessage(messageId){
+ if(!messageId)return;
+ if(!confirm("Удалить это сообщение?"))return;
+ try{
+  const result=await api("deleteMessage",{token,messageId});
+  if(!result.success)throw new Error(result.error||"Не удалось удалить сообщение.");
+  await loadCommonMessages();
+ }catch(e){
+  alert(e.message);
+ }
+}
+
+/* ЛИЧНЫЕ СООБЩЕНИЯ */
+
+function contactId(contact){
+ return String(contact.userId||contact.id||"");
+}
+
+function contactName(contact){
+ return contact.displayName||contact.name||contact.login||"Участник";
+}
+
+async function loadPrivateContacts(){
+ if(!token||!canUsePrivateChat())return;
+ const select=document.getElementById("privateContact");
+ const previous=selectedContactId;
+
+ try{
+  const result=await api("listChatContacts",{token});
+  if(!result.success)throw new Error(result.error||"Не удалось загрузить список пользователей.");
+
+  privateContacts=result.contacts||result.users||[];
+  select.innerHTML="";
+
+  const first=document.createElement("option");
+  first.value="";
+  first.textContent="Выберите собеседника";
+  select.appendChild(first);
+
+  privateContacts.forEach(contact=>{
+   const id=contactId(contact);
+   if(!id||id===String(currentUser.userId||currentUser.id||""))return;
+
+   const option=document.createElement("option");
+   option.value=id;
+   option.textContent=contactName(contact);
+   select.appendChild(option);
+  });
+
+  if(previous&&[...select.options].some(x=>x.value===previous)){
+   select.value=previous;
+  }else if(previous){
+   selectedContactId="";
+  }
+
+  if(select.value){
+   selectedContactId=select.value;
+   document.getElementById("privateMessage").disabled=false;
+   document.getElementById("sendPrivateButton").disabled=false;
+   await loadPrivateMessages(true);
+  }else{
+   selectedContactId="";
+   document.getElementById("privateChatBox").textContent="Выберите собеседника.";
+  }
+ }catch(e){
+  status("privateChatStatus",e.message,true);
+ }
+}
+
+function selectPrivateContact(){
+ selectedContactId=document.getElementById("privateContact").value;
+ const enabled=!!selectedContactId;
+ document.getElementById("privateMessage").disabled=!enabled;
+ document.getElementById("sendPrivateButton").disabled=!enabled;
+
+ if(!enabled){
+  document.getElementById("privateChatBox").textContent="Выберите собеседника.";
+  return;
+ }
+ loadPrivateMessages();
+}
+
+async function loadPrivateMessages(silent=false){
+ if(!token||!selectedContactId||!canUsePrivateChat()||loadingPrivate)return;
+ loadingPrivate=true;
+ if(!silent)status("privateChatStatus","Загружаем переписку...");
+ try{
+  const result=await api("listPrivateMessages",{
+   token,
+   receiverId:selectedContactId
+  });
+  if(!result.success)throw new Error(result.error||"Не удалось загрузить переписку.");
+  privateMessages=result.messages||[];
+  renderMessages("privateChatBox",privateMessages,true);
+  status("privateChatStatus","Обновлено: "+new Date().toLocaleTimeString("ru-RU"));
+ }catch(e){
+  if(!silent)status("privateChatStatus",e.message,true);
+ }finally{
+  loadingPrivate=false;
+ }
+}
+
+async function sendPrivateMessage(){
+ const field=document.getElementById("privateMessage");
+ const text=field.value.trim();
+ if(!text||!selectedContactId)return;
+ if(!canUsePrivateChat())return;
+
+ const button=document.getElementById("sendPrivateButton");
+ button.disabled=true;
+ try{
+  const result=await api("sendPrivateMessage",{
+   token,
+   receiverId:selectedContactId,
+   text
+  });
+  if(!result.success)throw new Error(result.error||"Не удалось отправить сообщение.");
+  field.value="";
+  await loadPrivateMessages();
+  status("privateChatStatus","Сообщение отправлено.");
+ }catch(e){
+  status("privateChatStatus",e.message,true);
+ }finally{
+  button.disabled=false;
+ }
+}
+
+/* ПРОСМОТР ЛИЧНЫХ СООБЩЕНИЙ АДМИНИСТРАТОРОМ */
+
+async function loadAllPrivateMessages(){
+ if(!isAdmin())return;
+ const box=document.getElementById("allPrivateBox");
+ box.textContent="Загружаем переписку...";
+
+ try{
+  const result=await api("listPrivateMessages",{token,all:true});
+  if(!result.success)throw new Error(result.error||"Не удалось загрузить сообщения.");
+
+  const messages=result.messages||[];
+  box.innerHTML="";
+
+  if(!messages.length){
+   box.textContent="Личных сообщений пока нет.";
+   return;
+  }
+
+  messages.forEach(message=>{
+   if(message.deleted)return;
+
+   const item=document.createElement("div");
+   item.className="message";
+
+   const head=document.createElement("div");
+   head.className="message-head";
+
+   const names=document.createElement("span");
+   names.className="message-name";
+   names.textContent=
+    getMessageSenderName(message)+" → "+
+    (message.receiverName||message.recipientName||message.receiverLogin||"Получатель");
+
+   const time=document.createElement("span");
+   time.className="message-time";
+   time.textContent=formatDate(getMessageDate(message));
+
+   head.append(names,time);
+
+   const body=document.createElement("div");
+   body.className="message-text";
+   body.textContent=getMessageText(message);
+
+   item.append(head,body);
+   box.appendChild(item);
+  });
+
+  status("allPrivateStatus","Загружено сообщений: "+messages.length);
+ }catch(e){
+  box.textContent=e.message;
+  status("allPrivateStatus",e.message,true);
+ }
+}
+
+/* АДМИНИСТРИРОВАНИЕ */
 
 async function createUser(){
  const loginValue=document.getElementById("newLogin").value.trim();
@@ -395,10 +828,7 @@ async function generateAccounts(){
   const accounts=result.accounts||result.credentials||result.createdAccounts||result.users||[];
 
   if(!Array.isArray(accounts)||!accounts.length){
-   status("bulkStatus",
-    "Сервер ответил успешно, но формат списка паролей не распознан. Не повторяйте создание, пока не проверим результат.",
-    true
-   );
+   status("bulkStatus","Сервер ответил успешно, но список паролей не распознан. Не повторяйте создание, пока не проверим результат.",true);
    await loadUsers();
    return;
   }
@@ -524,6 +954,22 @@ async function changeActive(user){
   alert(e.message);
  }
 }
+
+/* ОТПРАВКА ПО ENTER */
+
+document.getElementById("commonMessage").addEventListener("keydown",e=>{
+ if(e.key==="Enter"&&!e.shiftKey){
+  e.preventDefault();
+  sendCommonMessage();
+ }
+});
+
+document.getElementById("privateMessage").addEventListener("keydown",e=>{
+ if(e.key==="Enter"&&!e.shiftKey){
+  e.preventDefault();
+  sendPrivateMessage();
+ }
+});
 </script>
 </body>
 </html>
